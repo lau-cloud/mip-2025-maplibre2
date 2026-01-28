@@ -1,0 +1,58 @@
+  //Fecha conversión (antes del on load)
+function fechaLarga(fechaStr) {
+    if (!fechaStr) return "Sin fecha";
+
+    const meses = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    const d = new Date(fechaStr);
+    if (isNaN(d)) return fechaStr;
+
+    return `${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+  }
+
+
+
+    // Popup (dentro del onload)
+    const popup = new maplibregl.Popup({
+      closeButton: false,
+      closeOnClick: false
+    });
+
+    // Show popup at cursor while hovering
+    map.on('mousemove', 'incendios', (e) => {
+    if (!e || !e.features || e.features.length === 0) {
+        popup.remove();
+        return;
+    }
+
+    map.getCanvas().style.cursor = 'pointer';
+    const feature = e.features[0];
+    const props = feature.properties || {};
+
+    // Read attributes
+    const fechaRaw = props.initialdate || props.fecha || "";
+    const fechaFormateada = fechaLarga(fechaRaw);
+
+    const municipio = props.admlvl5 || props.municipio || "Desconocido";
+    const ha = props.area_ha || props.ha || props.area || "N/A";
+
+    popup
+        .setLngLat(e.lngLat)
+        .setHTML(`
+        <strong>${municipio}</strong><br>
+        <span>Fecha: ${fechaFormateada}</span><br>
+        <span class="popup-ha">${ha} ha</span>
+        `)
+        .addTo(map);
+    });
+
+    // Remove popup when leaving
+    map.on('mouseleave', 'incendios', () => {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+    });
+  });
+

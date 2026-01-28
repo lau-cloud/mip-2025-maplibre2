@@ -1,0 +1,39 @@
+ 
+ /* ---------------- FILTERING BY AREA ---------------- */
+   function filterSize(size) {
+  let filter;
+
+  switch (size) {
+    case 'small':
+      filter = ['<', ['get', 'area_ha'], 100];
+      break;
+    case 'medium':
+      filter = ['all', ['>=', ['get', 'area_ha'], 100], ['<=', ['get', 'area_ha'], 1000]];
+      break;
+    case 'large':
+      filter = ['>', ['get', 'area_ha'], 1000];
+      break;
+    default:
+      filter = null;
+  }
+
+  map.setFilter('incendios', filter);
+  map.setFilter('incendios-outline', filter);
+
+  // ---- MARCAR BOTONES ----
+  const buttons = document.querySelectorAll("#filters button");
+  buttons.forEach(btn => btn.classList.remove("active"));
+
+  const clickedButton = [...buttons].find(btn => btn.textContent.includes(
+    size === "all" ? "Todos" :
+    size === "small" ? "<" :
+    size === "medium" ? "50–200" :
+    size === "large" ? ">" : ""
+  ));
+
+  if (clickedButton) clickedButton.classList.add("active");
+}
+
+</script>
+</body>
+</html>

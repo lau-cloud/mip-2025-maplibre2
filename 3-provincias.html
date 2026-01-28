@@ -1,0 +1,18 @@
+
+
+//Cargar provincias
+
+ map.addSource('provincias', {
+        type: 'geojson',
+        data: 'data/provincias2.geojson'
+    });
+
+    map.addLayer({
+        id: 'limites-provincias',
+        type: 'line',
+        source: 'provincias',
+        paint: {
+            'line-color': 'rgba(255, 255, 255, 0.5)',
+            'line-width': 0.5
+        }
+    });
